@@ -74,7 +74,8 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 .hr .nn{border:1px solid #b9c5d6;border-radius:9px;min-height:44px;padding:0 12px;font-weight:400;font-size:16px;width:100%;color:var(--ink);background:#fff}
 .hr .pi{border-color:#b9c5d6;color:var(--ink);justify-content:flex-end}.hr .pi input{width:58px}.hr .pi small{margin-right:auto;font-size:13px;color:var(--mut);font-weight:400}.hr .pi.er1{border:2px solid var(--red);background:var(--redS)}
 .hr .kv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.hr .rm{border:0;background:none;color:var(--red);min-height:44px;padding:0;font-size:14px}
-.ha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ha button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;min-height:44px;padding:0 13px;font-size:14px}.ha p{margin:0 0 0 auto;font-size:14px;font-weight:600;color:var(--grn)}.ha p.bad{color:var(--red)}
+.ha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ha button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;min-height:44px;padding:0 13px;font-size:14px}.ha p{margin:0 0 0 auto;font-size:14px;font-weight:600;color:var(--grn)}.ha p.bad{color:var(--red)}.ha p.no{color:var(--mut);font-weight:400}.ha button:disabled{opacity:.45;cursor:default}
+.tr+.tr{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.tr h3{margin:0 0 10px;font-size:15px}.tr h3 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:10px}.hl:empty+.ha{margin-top:0}
 dialog{border:0;border-radius:18px;padding:24px;width:min(440px,calc(100vw - 28px));color:var(--ink);box-shadow:0 20px 60px #1a223355}dialog::backdrop{background:#1a223380}dialog h2{margin:0 0 14px;font-size:22px}dialog label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}dialog select{width:100%}
 #xm{min-height:24px;font-size:14px;margin:12px 0;color:var(--mut)}#xm.bad{color:var(--red);font-weight:600}
 .xb{display:grid;gap:8px}.xb button{border:0;border-radius:10px;min-height:48px;background:var(--blue);color:#fff}.xb button[data-f=copy],#xc{background:#fff;color:var(--ink);border:1px solid var(--line)}.xb button:disabled{opacity:.45;cursor:default}#xc{width:100%;border-radius:10px;min-height:46px;margin-top:8px}
@@ -116,7 +117,8 @@ tr.up{background:var(--grnS)}.lk,.gs{width:100%}.bs{flex-basis:100%}.tot tr.a{ba
 <li>Nút Đảm bảo tăng trưởng có ở từng ban và chỉ tác động trong ban đó; nút trên đầu trang bật hoặc tắt cả 4 ban. Khi bật, phần thiếu của ban được chia cho các mục "Theo ban" còn mở khóa, mỗi mục tăng thêm cùng số điểm %.</li>
 <li>Nếu các mục "Theo ban" đều đã khóa, mục có mức riêng nhưng còn mở khóa mới bị đẩy lên. Mục đã khóa không bao giờ thay đổi.</li>
 <li>Nếu một mục được đặt cao hơn mức của ban, các mục khác không bị hạ xuống.</li>
-<li>Nhân sự trong mỗi mục cộng lại phải đủ 100% KPI của mục. Người chưa nhập tỷ lệ được tự chia đều phần còn lại; nếu đã nhập hết mà tổng khác 100%, công cụ báo đỏ và chưa cho xuất tệp.</li>
+<li>Nhân sự chia theo 2 cấp. Cấp quản lý (Trưởng mục, Biên tập viên) và cấp sản xuất (Phóng viên, Cộng tác viên) mỗi cấp chịu đủ 100% KPI của mục, không cộng hai cấp với nhau.</li>
+<li>Mục mặc định chưa có ai. Trong một cấp, người chưa nhập tỷ lệ được tự chia đều phần còn lại; nếu đã nhập hết mà tổng khác 100%, công cụ báo đỏ và chưa cho xuất tệp.</li>
 <li>Phần còn lại của trang gồm trang chủ, quảng cáo, video, chuyên mục khác; mặc định tăng bằng mức chung của 14 mục.</li>
 <li>Nguồn mức nền: file Truy cap Znews 2026 - update weekly.</li></ul></details>
 <dialog id="xd" aria-labelledby="xh"><h2 id="xh">Xuất dữ liệu</h2>
@@ -135,8 +137,8 @@ const DEF=[['Thời sự - Xuất bản',20,[['Xã hội',81406],['Pháp luật'
 const SITE=1762024,GOAL=20,GOALS=2050000,LV=[15,20,25,28],MIN=15,$=i=>document.getElementById(i);
 const nf=new Intl.NumberFormat('vi-VN'),n=x=>nf.format(x),p=x=>x.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+'%',k=x=>n(Math.round(x/1000)*1000);
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),gr=(b,g)=>Math.round(b*(100+g)/100);
-const ROLES=['Trưởng mục','Phóng viên','Cộng tác viên'];
-const fresh=()=>({on:DEF.map(()=>false),rest:null,g:DEF.map(b=>b[1]),own:DEF.map(b=>b[2].map(()=>null)),lk:DEF.map(b=>b[2].map(()=>false)),hr:DEF.map(b=>b[2].map(()=>ROLES.map(r=>({r,name:'',pct:null}))))});
+const TIER=[['Cấp quản lý',['Trưởng mục','Biên tập viên']],['Cấp sản xuất',['Phóng viên','Cộng tác viên']]],ROLES=TIER.flatMap(t=>t[1]);
+const fresh=()=>({on:DEF.map(()=>false),rest:null,g:DEF.map(b=>b[1]),own:DEF.map(b=>b[2].map(()=>null)),lk:DEF.map(b=>b[2].map(()=>false)),hr:DEF.map(b=>b[2].map(()=>[[],[]]))});
 const num=v=>typeof v=='number'&&isFinite(v)&&v>=-100&&v<=1000;
 let st=fresh();
 // công cụ công khai: không lưu gì giữa các lần mở; xóa cả dữ liệu do bản cũ để lại
@@ -153,8 +155,9 @@ function calc(){
  const b=sum(B,x=>x.base),v=sum(B,x=>x.v),g=(v/b-1)*100,rb=SITE-b,rv=st.rest===null?Math.round(rb*v/b):gr(rb,st.rest);
  return{B,b,v,g,rb,rv,ok:v>=Math.round(b*(100+GOAL)/100)};
 }
-// chia KPI của mục cho nhân sự: người chưa nhập % chia đều phần còn lại
+// mỗi cấp nhận đủ 100% KPI của mục; trong một cấp, người chưa nhập % chia đều phần còn lại
 function share(L,V){
+ if(!L.length)return{P:[],vs:[],ok:true,left:0,au:0,none:true};
  const F=sum(L,x=>x.pct??0),au=L.filter(x=>x.pct===null).length,left=100-F;
  const P=L.map(x=>x.pct!==null?x.pct:Math.max(0,left)/au),ok=left>-.005&&(au>0||left<.005)&&!L.some(x=>x.err);
  const raw=P.map(q=>V*q/100),vs=raw.map(Math.floor);
@@ -165,27 +168,31 @@ const p2=x=>x.toLocaleString('vi-VN',{maximumFractionDigits:1});
 const note=q=>q.ok?'Đủ 100%':q.left<=-.005?`Đang ${p2(100-q.left)}%, vượt ${p2(-q.left)}%`:q.left>=.005&&!q.au?`Đang ${p2(100-q.left)}%, thiếu ${p2(q.left)}%`:'Tỷ lệ chưa hợp lệ';
 function staff(i,j,m){
  const tr=document.createElement('tr');tr.className='h';
- tr.innerHTML=`<td colspan="7"><button type="button" class="hb" aria-expanded="false"><b>Nhân sự</b><span></span><em class="tag" style="font-style:normal"></em></button><div class="hp" hidden><div class="hl"></div><div class="ha"><button type="button" data-r="1">Thêm phóng viên</button><button type="button" data-r="2">Thêm cộng tác viên</button><button type="button" data-r="x">Chia đều lại</button><p role="status"></p></div></div></td>`;
- const hb=tr.querySelector('.hb'),hp=tr.querySelector('.hp'),hl=tr.querySelector('.hl'),info=hb.querySelector('span'),tag=hb.querySelector('.tag'),msg=tr.querySelector('.ha p');let rows=[];
+ tr.innerHTML=`<td colspan="7"><button type="button" class="hb" aria-expanded="false"><b>Nhân sự</b><span></span><em class="tag" style="font-style:normal"></em></button><div class="hp" hidden>${TIER.map(([t,rs])=>`<div class="tr"><h3>${t}<small></small></h3><div class="hl"></div><div class="ha">${rs.map(x=>`<button type="button" data-r="${x}">Thêm ${x.toLowerCase()}</button>`).join('')}<button type="button" data-r="">Chia đều lại</button><p role="status"></p></div></div>`).join('')}</div></td>`;
+ const hb=tr.querySelector('.hb'),hp=tr.querySelector('.hp'),info=hb.querySelector('span'),tag=hb.querySelector('.tag'),G=[...tr.querySelectorAll('.tr')].map(e=>({e,hl:e.querySelector('.hl'),sm:e.querySelector('h3 small'),msg:e.querySelector('.ha p'),bt:[...e.querySelectorAll('.ha button')],rows:[]}));
  hb.setAttribute('aria-label',`Nhân sự mục ${m}`);
  hb.onclick=()=>{const o=hp.hidden;hp.hidden=!o;hb.setAttribute('aria-expanded',o)};
- function build(){hl.textContent='';rows=st.hr[i][j].map((x,q)=>{
+ const build=()=>G.forEach((g,t)=>{g.hl.textContent='';g.rows=st.hr[i][j][t].map((x,q)=>{
   const d=document.createElement('div');d.className='hr';
-  d.innerHTML=`<b></b><input class="nn" maxlength="60" autocomplete="off" placeholder="Tên (không bắt buộc)"><label class="pi"><small></small><input inputmode="decimal" autocomplete="off">%</label><span class="kv"></span>${x.r===ROLES[0]?'<span class="rm"></span>':'<button type="button" class="rm">Xóa</button>'}`;
+  d.innerHTML='<b></b><input class="nn" maxlength="60" autocomplete="off" placeholder="Tên (không bắt buộc)"><label class="pi"><small></small><input inputmode="decimal" autocomplete="off">%</label><span class="kv"></span><button type="button" class="rm">Xóa</button>';
   d.querySelector('b').textContent=x.r;const nn=d.querySelector('.nn'),pc=d.querySelector('.pi input');
   nn.setAttribute('aria-label',`Tên ${x.r.toLowerCase()}, mục ${m}`);pc.setAttribute('aria-label',`Tỷ lệ KPI của ${x.r.toLowerCase()}, mục ${m}`);
   nn.value=x.name;nn.oninput=()=>x.name=nn.value;
   pc.value=x.pct===null?'':show(x.pct);
-  pc.oninput=()=>{const t=pc.value.trim(),v=/^\d+([.,]\d*)?%?$/.test(t)?parse(t):null;x.err=t!==''&&(v===null||v>100);x.pct=t===''||x.err?null:v;draw()};
-  const rm=d.querySelector('button.rm');if(rm)rm.onclick=()=>{st.hr[i][j].splice(q,1);build();draw()};
-  hl.append(d);return{x,pc,pi:pc.parentNode,sm:d.querySelector('small'),kv:d.querySelector('.kv')}})}
- tr.querySelectorAll('.ha button').forEach(b=>b.onclick=()=>{const L=st.hr[i][j];
-  if(b.dataset.r=='x')L.forEach(x=>{x.pct=null;x.err=false});else{const r=ROLES[+b.dataset.r],at=b.dataset.r=='1'?L.findLastIndex(x=>x.r!==ROLES[2])+1:L.length;L.splice(at,0,{r,name:'',pct:null})}build();draw()});
+  pc.oninput=()=>{const v0=pc.value.trim(),v=/^\d+([.,]\d*)?%?$/.test(v0)?parse(v0):null;x.err=v0!==''&&(v===null||v>100);x.pct=v0===''||x.err?null:v;draw()};
+  d.querySelector('.rm').onclick=()=>{st.hr[i][j][t].splice(q,1);build();draw()};
+  g.hl.append(d);return{x,pc,pi:pc.parentNode,sm:d.querySelector('small'),kv:d.querySelector('.kv')}})});
+ G.forEach((g,t)=>g.bt.forEach(b=>b.onclick=()=>{const L=st.hr[i][j][t],x=b.dataset.r;
+  if(!x)L.forEach(y=>{y.pct=null;y.err=false});else{const at=x===TIER[t][1][0]?L.filter(y=>y.r===x).length:L.length;L.splice(at,0,{r:x,name:'',pct:null})}build();draw()}));
  build();
- return{tr,build,upd(V){const L=st.hr[i][j],q=share(L,V);
-  rows.forEach((w,a)=>{w.pc.placeholder=p2(q.P[a]);w.sm.textContent=w.x.err?'Không hợp lệ':w.x.pct===null?'Tự chia':'';w.pi.classList.toggle('er1',!!w.x.err);w.kv.textContent=n(q.vs[a])});
-  info.textContent=ROLES.map(r=>[r,L.filter(x=>x.r===r).length]).filter(x=>x[1]).map(([r,c])=>`${c} ${r.toLowerCase()}`).join(', ');
-  const t=note(q);tag.textContent=t;tag.className='tag'+(q.ok?'':' bad');msg.textContent=`${t}, KPI của mục: ${n(V)} lượt/ngày`;msg.className=q.ok?'':'bad';return q.ok}};
+ return{tr,build,upd(V){const all=st.hr[i][j],Q=all.map(L=>share(L,V));
+  G.forEach((g,t)=>{const q=Q[t],L=all[t];
+   g.rows.forEach((w,a)=>{w.pc.placeholder=p2(q.P[a]);w.sm.textContent=w.x.err?'Không hợp lệ':w.x.pct===null?'Tự chia':'';w.pi.classList.toggle('er1',!!w.x.err);w.kv.textContent=n(q.vs[a])});
+   g.sm.textContent=`cả cấp chịu 100% KPI: ${n(V)} lượt/ngày`;g.msg.textContent=q.none?'Chưa có người':note(q);g.msg.className=q.none?'no':q.ok?'':'bad';
+   g.bt.forEach(b=>{if(b.dataset.r==='Trưởng mục')b.disabled=L.some(x=>x.r==='Trưởng mục');if(!b.dataset.r)b.hidden=L.length<2})});
+  const F=all.flat(),bad=Q.map((q,t)=>q.ok?'':`${TIER[t][0]}: ${note(q).toLowerCase()}`).filter(Boolean);
+  info.textContent=F.length?ROLES.map(x=>[x,F.filter(y=>y.r===x).length]).filter(x=>x[1]).map(([x,c])=>`${c} ${x.toLowerCase()}`).join(', '):'Chưa có ai, bấm để thêm';
+  tag.hidden=!F.length;tag.textContent=bad.length?bad.join('; '):'Đủ 100%';tag.className='tag'+(bad.length?' bad':'');return!bad.length}};
 }
 // ô chọn mức: danh sách + "Số khác"
 function picker(id,label,auto,get,set){
@@ -238,7 +245,7 @@ function draw(){
  const a=$('al');a.hidden=!bad.length&&!low.length;a.className=bad.length?'bad':'';
  const m=[bad.length?`Không đảm bảo được tăng trưởng ở ban ${bad.join(', ')}: tất cả các mục đã khóa. Hãy mở khóa ít nhất 1 mục.`:'',low.length?`Ban ${low.join(', ')} đang thấp hơn mức đã chọn. Bật "Đảm bảo tăng trưởng" ở ban đó để tự bù.`:''].filter(Boolean).join(' ');
  if(a.textContent!==m)a.textContent=m;
- const y=hb.length?`Nhân sự chưa đủ 100% KPI ở mục: ${hb.join(', ')}.`:'';$('ah').hidden=!y;if($('ah').textContent!==y)$('ah').textContent=y;
+ const y=hb.length?`Tỷ lệ nhân sự chưa đúng 100% KPI ở mục: ${hb.join(', ')}.`:'';$('ah').hidden=!y;if($('ah').textContent!==y)$('ah').textContent=y;
 }
 $('sw').onclick=()=>{const v=!st.on.every(Boolean);st.on=st.on.map(()=>v);draw()};
 $('rs').onclick=()=>{st=fresh();pk.forEach(q=>q.reset());R.forEach(x=>x.rows.forEach(q=>q.h.build()));draw()};
@@ -250,10 +257,10 @@ let dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=docume
 $('xs').innerHTML='<option value="">Cả 4 ban</option>'+DEF.map((d,i)=>`<option value="${i}">Ban ${d[0]}</option>`).join('');
 function data(){
  const c=calc(),z=$('xs').value,ix=z===''?DEF.map((_,i)=>i):[+z],bad=[];
- const bans=ix.map(i=>{const b=c.B[i];return{name:DEF[i][0],g:st.g[i],base:b.base,tg:b.tg,v:b.v,d:b.d,it:b.it.map((q,j)=>{const L=st.hr[i][j],h=share(L,q.v);if(!h.ok)bad.push(q.m);return{m:q.m,b:q.b,v:q.v,lk:q.lk,add:q.add,hr:L.map((x,a)=>({r:x.r,name:x.name.replace(/\s+/g,' ').trim(),pct:h.P[a],v:h.vs[a]}))}})}});
+ const bans=ix.map(i=>{const b=c.B[i];return{name:DEF[i][0],g:st.g[i],base:b.base,tg:b.tg,v:b.v,d:b.d,it:b.it.map((q,j)=>{const T2=TIER.map(([t],a)=>{const L=st.hr[i][j][a],h=share(L,q.v);return{t,ok:h.ok,L:L.map((x,c)=>({r:x.r,name:x.name.replace(/\s+/g,' ').trim(),pct:h.P[c],v:h.vs[c]}))}}).filter(x=>x.L.length);if(T2.some(x=>!x.ok))bad.push(q.m);return{m:q.m,b:q.b,v:q.v,lk:q.lk,add:q.add,hr:T2}})}});
  const s=c.v+c.rv,tot=z===''?[['Tổng 14 mục',c.b,c.v],['Phần còn lại của trang',c.rb,c.rv],['Tổng cả trang',SITE,s]]:[];
  const now=new Date(),t2=x=>String(x).padStart(2,'0');
- return{bans,tot,bad,scope:z===''?'Cả 4 ban':'Ban '+DEF[+z][0],all:z==='',goal:z===''?[['Tổng 14 mục tăng ít nhất 20%',c.ok],['Tổng cả trang trên 2,05 triệu lượt/ngày',s>GOALS]]:[],
+ return{bans,tot,bad,staff:bans.some(b=>b.it.some(q=>q.hr.length)),scope:z===''?'Cả 4 ban':'Ban '+DEF[+z][0],all:z==='',goal:z===''?[['Tổng 14 mục tăng ít nhất 20%',c.ok],['Tổng cả trang trên 2,05 triệu lượt/ngày',s>GOALS]]:[],
   at:`${t2(now.getHours())}:${t2(now.getMinutes())} ngày ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`,file:'KPI truy cap 2027 - '+(z===''?'4 ban':['Thoi su Xuat ban','Kinh doanh Cong nghe','Lifestyle','The thao Van hoa Giai tri'][+z])};
 }
 const pg=(v,b)=>p((v/b-1)*100),TT='KPI truy cập năm 2027';
@@ -266,10 +273,10 @@ async function mkPdf(D){
  body.push(sumT([...D.bans.map(b=>[b.name,b.base,b.v]),...D.tot]));
  D.goal.forEach(([t,o])=>body.push({text:[t+': ',{text:o?'Đạt':'Chưa đạt',bold:true,color:o?'#15803d':'#b91c1c'}]}));
  D.bans.forEach((b,i)=>{
-  body.push({text:'Ban '+b.name,style:'h2',pageBreak:i||D.all?'before':undefined},{text:[`Mức giao: ${p(b.g)}. Đạt được: ${pg(b.v,b.base)} (${n(b.v)} lượt/ngày). `,b.d<0?{text:`Thiếu ${n(-b.d)} lượt/ngày so với mức giao.`,color:'#b91c1c',bold:true}:''],margin:[0,0,0,6]});
-  const rows=[[H('Mục, nhân sự','left'),H('Tên','left'),H('Mức nền'),H('Tăng / tỷ lệ'),H('KPI/ngày')]];
+  body.push({text:'Ban '+b.name,style:'h2',pageBreak:D.staff&&(i||D.all)?'before':undefined,...(D.staff?{}:{margin:[0,12,0,4]})},{text:[`Mức giao: ${p(b.g)}. Đạt được: ${pg(b.v,b.base)} (${n(b.v)} lượt/ngày). `,b.d<0?{text:`Thiếu ${n(-b.d)} lượt/ngày so với mức giao.`,color:'#b91c1c',bold:true}:''],margin:[0,0,0,6]});
+  const rows=[[H(D.staff?'Mục, nhân sự':'Mục','left'),H(D.staff?'Tên':'','left'),H('Mức nền'),H('Tăng / tỷ lệ'),H('KPI/ngày')]];
   b.it.forEach(q=>{const f={fillColor:'#e8f0ff',bold:true};rows.push([{text:q.m,...f},{text:q.lk?'Đã khóa':'',...f,bold:false},N(n(q.b),f),N(pg(q.v,q.b),f),N(n(q.v),f)]);
-   q.hr.forEach(x=>rows.push([{text:x.r,margin:[10,0,0,0]},x.name||'-',N(''),N(p(x.pct)),N(n(x.v))]))});
+   q.hr.forEach(g=>{rows.push([{text:g.t,colSpan:3,margin:[6,0,0,0],color:'#566275',bold:true},{},{},N('100,0%',{color:'#566275',bold:true}),N(n(q.v),{color:'#566275',bold:true})]);g.L.forEach(x=>rows.push([{text:x.r,margin:[14,0,0,0]},x.name||'-',N(''),N(p(x.pct)),N(n(x.v))]))})});
   rows.push([{text:'Tổng ban',bold:true,fillColor:'#c9d8ff'},{text:'',fillColor:'#c9d8ff'},...[n(b.base),pg(b.v,b.base),n(b.v)].map(t=>N(t,{bold:true,fillColor:'#c9d8ff'}))]);
   body.push({table:{headerRows:1,dontBreakRows:true,widths:[125,'*',70,70,75],body:rows},layout:lay})});
  return new Promise((ok,no)=>{try{pdfMake.createPdf({info:{title:TT},pageSize:'A4',pageMargins:[36,36,36,42],content:body,defaultStyle:{fontSize:10,color:'#1a2233'},styles:{h1:{fontSize:17,bold:true,margin:[0,0,0,3]},h2:{fontSize:14,bold:true,margin:[0,0,0,4]}},footer:(a,b)=>({text:`Tri thức - Znews. Trang ${a}/${b}`,alignment:'center',fontSize:8,color:'#566275',margin:[0,12,0,0]})}).getBlob(ok)}catch(e){no(e)}});
@@ -285,18 +292,18 @@ async function mkXlsx(D){
  D.bans.forEach(b=>{b.it.forEach(q=>row(a,[b.name,q.m,...T(q.b,q.v).slice(0,4),q.lk?'Đã khóa':''],{},F));row(a,['Tổng ban '+b.name,'',...T(b.base,b.v)],{bold:true,bg:'FFE8F0FF'},F)});
  D.tot.forEach(([t,b,v],i)=>row(a,[t,'',...T(b,v)],{bold:true,bg:i==1?undefined:'FFC9D8FF'},F));
  if(D.goal.length){a.addRow([]);D.goal.forEach(([t,o])=>{const r=a.addRow([t,'',o?'Đạt':'Chưa đạt']);r.font={name:'Arial',size:11,bold:true};r.getCell(3).font={name:'Arial',size:11,bold:true,color:{argb:o?'FF15803D':'FFB91C1C'}}})}
- const h=mk('Nhân sự',[32,24,20,30,14,18],['Ban','Mục','Vai trò','Tên','Tỷ lệ KPI','KPI/ngày']);
- D.bans.forEach(b=>b.it.forEach(q=>{q.hr.forEach(x=>row(h,[b.name,q.m,x.r,x.name,x.pct/100,x.v],{},{4:'0.0%'}));row(h,[b.name,'Tổng mục '+q.m,'','',1,q.v],{bold:true,bg:'FFE8F0FF'},{4:'0.0%'})}));
+ if(D.staff){const h=mk('Nhân sự',[32,24,18,20,30,14,18],['Ban','Mục','Cấp','Vai trò','Tên','Tỷ lệ KPI','KPI/ngày']);
+ D.bans.forEach(b=>b.it.forEach(q=>q.hr.forEach(g=>{g.L.forEach(x=>row(h,[b.name,q.m,g.t,x.r,x.name,x.pct/100,x.v],{},{5:'0.0%'}));row(h,[b.name,q.m,'Cộng '+g.t.toLowerCase(),'','',1,q.v],{bold:true,bg:'FFE8F0FF'},{5:'0.0%'})})))}
  return new Blob([await wb.xlsx.writeBuffer()]);
 }
 function mkText(D){
- const e=t=>/^[=+\-@]/.test(t)?"'"+t:t,L=[[TT+' - '+D.scope],['Ban','Mục','Vai trò','Tên','Mức nền','Mức tăng / tỷ lệ','KPI/ngày']];
- D.bans.forEach(b=>{b.it.forEach(q=>{L.push([b.name,q.m,'Cả mục','',q.b,pg(q.v,q.b),q.v]);q.hr.forEach(x=>L.push([b.name,q.m,x.r,e(x.name),'',p(x.pct),x.v]))});L.push(['Tổng ban '+b.name,'','','',b.base,pg(b.v,b.base),b.v])});
- D.tot.forEach(([t,b,v])=>L.push([t,'','','',b,pg(v,b),v]));return L.map(x=>x.join('\t')).join('\n');
+ const e=t=>/^[=+\-@]/.test(t)?"'"+t:t,L=[[TT+' - '+D.scope],['Ban','Mục','Cấp','Vai trò','Tên','Mức nền','Mức tăng / tỷ lệ','KPI/ngày']];
+ D.bans.forEach(b=>{b.it.forEach(q=>{L.push([b.name,q.m,'Cả mục','','',q.b,pg(q.v,q.b),q.v]);q.hr.forEach(g=>g.L.forEach(x=>L.push([b.name,q.m,g.t,x.r,e(x.name),'',p(x.pct),x.v])))});L.push(['Tổng ban '+b.name,'','','','',b.base,pg(b.v,b.base),b.v])});
+ D.tot.forEach(([t,b,v])=>L.push([t,'','','','',b,pg(v,b),v]));return L.map(x=>x.join('\t')).join('\n');
 }
 const say=(t,b)=>{$('xm').textContent=t;$('xm').className=b?'bad':''},xb=[...document.querySelectorAll('.xb button')];let busy=false;
 const noDl='Tài khoản hoặc cách mở trang này không tải tệp được. Hãy dùng "Sao chép để dán" rồi dán vào Excel hoặc Google Sheets.';
-function chk(){const D=data(),b=D.bad.length;xb.forEach(q=>q.disabled=busy||!!b||(dl===null&&q.dataset.f!='copy'));say(b?`Chưa xuất được: nhân sự chưa đủ 100% KPI ở mục ${D.bad.join(', ')}.`:dl===null?noDl:'Gồm KPI từng mục và phần chia cho nhân sự.',b)}
+function chk(){const D=data(),b=D.bad.length;xb.forEach(q=>q.disabled=busy||!!b||(dl===null&&q.dataset.f!='copy'));say(b?`Chưa xuất được: tỷ lệ nhân sự chưa đúng 100% KPI ở mục ${D.bad.join(', ')}.`:dl===null?noDl:D.staff?'Gồm KPI từng mục và phần chia cho nhân sự.':'Gồm KPI từng mục. Chưa có nhân sự nào được thêm.',b)}
 document.querySelectorAll('.xo').forEach(b=>b.onclick=()=>{$('xd').showModal();chk();dlp.then(()=>{if($('xd').open&&!busy)chk()})});
 $('xs').onchange=chk;$('xc').onclick=()=>$('xd').close();$('xd').onclick=e=>{if(e.target===$('xd'))$('xd').close()};
 xb.forEach(b=>b.onclick=async()=>{
